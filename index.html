@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Evaluador Bíblico</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+}
+.container {
+    width: 560px;
+    margin: 30px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+h1, h2 {
+    text-align: center;
+}
+select, button, input {
+    padding: 8px;
+    margin: 5px;
+}
+#pregunta {
+    font-size: 18px;
+    margin: 20px 0;
+}
+#feedback {
+    margin-top: 10px;
+    font-weight: bold;
+}
+.correcto {
+    color: green;
+}
+.incorrecto {
+    color: red;
+}
+.botones {
+    text-align: center;
+    margin-top: 15px;
+}
+#progreso {
+    text-align: center;
+    color: #555;
+}
+pre {
+    white-space: pre-line;
+}
+</style>
+</head>
+
+<body>
+<div class="container" id="app">
+    <h1>Evaluador Bíblico</h1>
+
+    <div id="menu">
+        <h2>Selecciona una categoría</h2>
+        <select id="categoria">
+            <option value="">-- Elegir --</option>
+            <option value="soy">QUIÉN SOY</option>
+            <option value="dijo">QUIÉN DIJO</option>
+        </select>
+        <br>
+        <button onclick="iniciar()">Empezar</button>
+    </div>
+</div>
+
+<script>
+// ======================
+// DATOS (IGUALES A ANTES)
+// ======================
+const quienSoy = [
+{p:"Con la quijada de un asno di muerte a mil hombres.",r:"Sansón"},
+{p:"Mi abuela me quería matar.",r:"Joás"},
+{p:"Una canasta se convirtió en una pequeña barca para mi.",r:"Moisés"},
+{p:"Escondí 200 siclos de plata, 50 siclos de oro y un manto babilónico.",r:"Acán"},
+{p:"No había hombre en Israel tan alabado por su hermosura como yo.",r:"Absalón"},
+{p:"Contraté a un profeta para maldecir a Israel.",r:"Balac"},
+{p:"Mi esposa se llamaba Abigail y me salvó de David.",r:"Nabal"},
+{p:"Se me prohibió llorar la muerte de dos de mis hijos.",r:"Aarón"},
+{p:"Rasgué mis vestidos al escuchar la lectura de la ley.",r:"Josías"},
+{p:"Fui arrojada de una ventana y los perros comieron mi carne.",r:"Jezabel"},
+{p:"Una flecha lanzada a la ventura me hirió entre las junturas de mi armadura.",r:"Acab"},
+{p:"Mi viña me costó la vida.",r:"Nabot"},
+{p:"Yo era conocido por la manera en que conducía.",r:"Jehú"},
+{p:"Propuse en mi corazón no contaminarme con la comida del rey.",r:"Daniel"},
+{p:"Armado de una lanza maté a 800 hombres.",r:"Adino"},
+{p:"Mi hermano era de los valientes de David; mató a 300 con su lanza.",r:"Joab"},
+{p:"Entré a una cisterna un día de nieve y maté a un león.",r:"Benaía"},
+{p:"Estuve en batalla hasta que mi mano quedó pegada a mi espada.",r:"Eleazar"},
+{p:"Mi sobrino fue el primer rey de Israel; mi hijo jefe del ejército.",r:"Ner"},
+{p:"Mis hijos se llamaban Joab, Abisai y Asael.",r:"Sarvia"},
+{p:"Socorrí a David y maté al filisteo Isbi-benob.",r:"Abisai"},
+{p:"Me caí de una ventana y el profeta Elías dijo que moriría.",r:"Ocozías"},
+{p:"Ordené al capitán de mi guardia que velara por Jeremías.",r:"Nabucodonosor"},
+{p:"Pasé el vado de Jaboc de noche con mis mujeres y mis hijos.",r:"Jacob"},
+{p:"Eché a los tres hijos de Anac de su tierra.",r:"Caleb"},
+{p:"De los hombros arriba era más alto que cualquiera del pueblo.",r:"Saúl"},
+{p:"Por siete tiempos tuve corazón de bestia.",r:"Nabucodonosor"},
+{p:"En el año 14 de Ezequías tomé las ciudades fortificadas de Judá.",r:"Senaquerib"},
+{p:"Pregunté: ¿Hay aún aquí algún profeta de Jehová?",r:"Josafat"},
+{p:"Para mostrar mi riqueza hice una fiesta de 180 días.",r:"Asuero"},
+{p:"En el primer año de mi reinado puse en libertad a Joaquín.",r:"Evil-merodac"},
+{p:"Fui castigado con lepra hasta el día de mi muerte.",r:"Uzías"},
+{p:"Cartas de amenaza me fueron presentadas, pero confié en Jehová.",r:"Ezequías"},
+{p:"Mandé que la casa de Jehová fuese reedificada.",r:"Ciro"},
+{p:"En el tiempo de mi vejez enfermé de los pies.",r:"Asa"},
+{p:"Ciego y encadenado fui llevado en cautiverio.",r:"Sedequías"},
+{p:"De doce partes me tocaron diez.",r:"Jeroboam"},
+{p:"Mis cuarenta hijos me dieron treinta nietos.",r:"Abdón"},
+{p:"Yo era zurdo y de la tribu de Benjamín.",r:"Aod"},
+{p:"Morí a los 98 años y juzgué a Israel por 40 años.",r:"Elí"},
+{p:"Un ángel me visitó y libré a Israel con 300 hombres.",r:"Gedeón"},
+{p:"Tuve treinta hijos y treinta hijas.",r:"Ibzán"},
+{p:"Cumplí una promesa que era en contra de la ley.",r:"Jefté"},
+{p:"Hice que el sol se detuviera por el poder de Dios.",r:"Josué"},
+{p:"Dios mismo me sepultó.",r:"Moisés"},
+{p:"Aunque no era sacerdote se me permitió hacer holocaustos.",r:"Samuel"},
+{p:"Por 20 años juzgué, pero con mi muerte más enemigos maté.",r:"Sansón"},
+{p:"Mi hermano habló por mí.",r:"Moisés"},
+{p:"Con pandero y danza dirigía a las mujeres en alabanza.",r:"María"},
+{p:"Con mi mejor amigo caminé cada día y Él me llevó.",r:"Enoc"},
+{p:"Tres veces traté de maldecir al pueblo de Israel.",r:"Balaam"},
+{p:"Mi vestido era de pelo de camello, comía langostas y miel.",r:"Juan el Bautista"},
+{p:"Hice descender fuego del cielo.",r:"Elías"},
+{p:"Recibí el doble de la porción del espíritu de mi maestro.",r:"Eliseo"},
+{p:"Profeticé que una espada traspasaría el corazón de María.",r:"Simeón"},
+{p:"Pude ver cómo huesos secos volvieron a tener carne.",r:"Ezequiel"},
+{p:"Destruí en el arroyo de Cisón a los profetas de Baal.",r:"Elías"}
+];
+
+
+const quienDijo = [
+{p:"Con la quijada de un asno di muerte a mil hombres.",r:"Sansón"},
+{p:"Mi abuela me quería matar.",r:"Joás"},
+{p:"Una canasta se convirtió en una pequeña barca para mi.",r:"Moisés"},
+{p:"Escondí 200 siclos de plata, 50 siclos de oro y un manto babilónico.",r:"Acán"},
+{p:"No había hombre en Israel tan alabado por su hermosura como yo.",r:"Absalón"},
+{p:"Contraté a un profeta para maldecir a Israel.",r:"Balac"},
+{p:"Mi esposa se llamaba Abigail y me salvó de David.",r:"Nabal"},
+{p:"Se me prohibió llorar la muerte de dos de mis hijos.",r:"Aarón"},
+{p:"Rasgué mis vestidos al escuchar la lectura de la ley.",r:"Josías"},
+{p:"Fui arrojada de una ventana y los perros comieron mi carne.",r:"Jezabel"},
+{p:"Una flecha lanzada a la ventura me hirió entre las junturas de mi armadura.",r:"Acab"},
+{p:"Mi viña me costó la vida.",r:"Nabot"},
+{p:"Yo era conocido por la manera en que conducía.",r:"Jehú"},
+{p:"Propuse en mi corazón no contaminarme con la comida del rey.",r:"Daniel"},
+{p:"Armado de una lanza maté a 800 hombres.",r:"Adino"},
+{p:"Mi hermano era de los valientes de David; mató a 300 con su lanza.",r:"Joab"},
+{p:"Entré a una cisterna un día de nieve y maté a un león.",r:"Benaía"},
+{p:"Estuve en batalla hasta que mi mano quedó pegada a mi espada.",r:"Eleazar"},
+{p:"Mi sobrino fue el primer rey de Israel; mi hijo jefe del ejército.",r:"Ner"},
+{p:"Mis hijos se llamaban Joab, Abisai y Asael.",r:"Sarvia"},
+{p:"Socorrí a David y maté al filisteo Isbi-benob.",r:"Abisai"},
+{p:"Me caí de una ventana y el profeta Elías dijo que moriría.",r:"Ocozías"},
+{p:"Ordené al capitán de mi guardia que velara por Jeremías.",r:"Nabucodonosor"},
+{p:"Pasé el vado de Jaboc de noche con mis mujeres y mis hijos.",r:"Jacob"},
+{p:"Eché a los tres hijos de Anac de su tierra.",r:"Caleb"},
+{p:"De los hombros arriba era más alto que cualquiera del pueblo.",r:"Saúl"},
+{p:"Por siete tiempos tuve corazón de bestia.",r:"Nabucodonosor"},
+{p:"En el año 14 de Ezequías tomé las ciudades fortificadas de Judá.",r:"Senaquerib"},
+{p:"Pregunté: ¿Hay aún aquí algún profeta de Jehová?",r:"Josafat"},
+{p:"Para mostrar mi riqueza hice una fiesta de 180 días.",r:"Asuero"},
+{p:"En el primer año de mi reinado puse en libertad a Joaquín.",r:"Evil-merodac"},
+{p:"Fui castigado con lepra hasta el día de mi muerte.",r:"Uzías"},
+{p:"Cartas de amenaza me fueron presentadas, pero confié en Jehová.",r:"Ezequías"},
+{p:"Mandé que la casa de Jehová fuese reedificada.",r:"Ciro"},
+{p:"En el tiempo de mi vejez enfermé de los pies.",r:"Asa"},
+{p:"Ciego y encadenado fui llevado en cautiverio.",r:"Sedequías"},
+{p:"De doce partes me tocaron diez.",r:"Jeroboam"},
+{p:"Mis cuarenta hijos me dieron treinta nietos.",r:"Abdón"},
+{p:"Yo era zurdo y de la tribu de Benjamín.",r:"Aod"},
+{p:"Morí a los 98 años y juzgué a Israel por 40 años.",r:"Elí"},
+{p:"Un ángel me visitó y libré a Israel con 300 hombres.",r:"Gedeón"},
+{p:"Tuve treinta hijos y treinta hijas.",r:"Ibzán"},
+{p:"Cumplí una promesa que era en contra de la ley.",r:"Jefté"},
+{p:"Hice que el sol se detuviera por el poder de Dios.",r:"Josué"},
+{p:"Dios mismo me sepultó.",r:"Moisés"},
+{p:"Aunque no era sacerdote se me permitió hacer holocaustos.",r:"Samuel"},
+{p:"Por 20 años juzgué, pero con mi muerte más enemigos maté.",r:"Sansón"},
+{p:"Mi hermano habló por mí.",r:"Moisés"},
+{p:"Con pandero y danza dirigía a las mujeres en alabanza.",r:"María"},
+{p:"Con mi mejor amigo caminé cada día y Él me llevó.",r:"Enoc"},
+{p:"Tres veces traté de maldecir al pueblo de Israel.",r:"Balaam"},
+{p:"Mi vestido era de pelo de camello, comía langostas y miel.",r:"Juan el Bautista"},
+{p:"Hice descender fuego del cielo.",r:"Elías"},
+{p:"Recibí el doble de la porción del espíritu de mi maestro.",r:"Eliseo"},
+{p:"Profeticé que una espada traspasaría el corazón de María.",r:"Simeón"},
+{p:"Pude ver cómo huesos secos volvieron a tener carne.",r:"Ezequiel"},
+{p:"Destruí en el arroyo de Cisón a los profetas de Baal.",r:"Elías"}
+];
+
+// ======================
+// LÓGICA
+// ======================
+let preguntas = [];
+let i = 0;
+let aciertos = 0;
+let errores = [];
+let respondido = false;
+
+function iniciar() {
+    const c = document.getElementById("categoria").value;
+    if (!c) return alert("Selecciona una categoría");
+
+    preguntas = (c === "soy" ? [...quienSoy] : [...quienDijo])
+        .sort(() => Math.random() - 0.5);
+
+    document.getElementById("app").innerHTML = `
+        <h2 id="progreso"></h2>
+        <div id="pregunta"></div>
+
+        <input type="text" id="respuestaUsuario" placeholder="Escribe tu respuesta aquí" style="width:95%;">
+
+        <div id="feedback"></div>
+
+        <div class="botones">
+            <button onclick="verificar()">Verificar</button>
+            <button onclick="siguiente()">Siguiente</button>
+        </div>
+    `;
+    mostrar();
+}
+
+function mostrar() {
+    respondido = false;
+    document.getElementById("feedback").innerHTML = "";
+    document.getElementById("respuestaUsuario").value = "";
+    document.getElementById("respuestaUsuario").disabled = false;
+
+    document.getElementById("progreso").innerText =
+        `Pregunta ${i + 1} de ${preguntas.length}`;
+    document.getElementById("pregunta").innerText = preguntas[i].p;
+}
+
+function normalizar(texto) {
+    return texto
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+}
+
+function verificar() {
+    if (respondido) return;
+
+    const user = normalizar(
+        document.getElementById("respuestaUsuario").value
+    );
+    const correcta = normalizar(preguntas[i].r);
+    const feedback = document.getElementById("feedback");
+
+    document.getElementById("respuestaUsuario").disabled = true;
+    respondido = true;
+
+    if (user === correcta) {
+        aciertos++;
+        feedback.innerHTML = "✔ Correcto";
+        feedback.className = "correcto";
+    } else {
+        errores.push(`${i + 1}. ${preguntas[i].p}`);
+        feedback.innerHTML = `✘ Incorrecto<br>Respuesta correcta: ${preguntas[i].r}`;
+        feedback.className = "incorrecto";
+    }
+}
+
+function siguiente() {
+    if (!respondido) return alert("Primero verifica la respuesta");
+
+    i++;
+    if (i >= preguntas.length) finalizar();
+    else mostrar();
+}
+
+function finalizar() {
+    document.getElementById("app").innerHTML = `
+        <h2>Resultado final</h2>
+        <p>Aciertos: ${aciertos}</p>
+        <p>Errores: ${errores.length}</p>
+        <pre>${errores.join("\n")}</pre>
+    `;
+}
+</script>
+</body>
+</html>
